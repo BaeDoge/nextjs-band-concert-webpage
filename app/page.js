@@ -120,6 +120,15 @@ export default function Home() {
   const [archiveMode,setArchiveMode]=useState(false);
   const [previewMode,setPreviewMode]=useState(false);
   const [memoryLightbox,setMemoryLightbox]=useState(null);
+
+  useEffect(()=>{
+    if(!memoryLightbox)return;
+    const closeOnEscape=event=>{
+      if(event.key==="Escape")setMemoryLightbox(null);
+    };
+    window.addEventListener("keydown",closeOnEscape);
+    return()=>window.removeEventListener("keydown",closeOnEscape);
+  },[memoryLightbox]);
   const hostCatTaps=useRef({count:0,last:0});
   const siteUrl="https://daeil-band.vercel.app";
   const {scrollYProgress}=useScroll();
@@ -390,23 +399,25 @@ export default function Home() {
     </section>}
 
     {archiveMode&&<section className="memory-archive" id="memories" aria-label="대일밴드 공연 사진 아카이브">
-      <div className="memory-photo-marquee">
-        <div className="memory-photo-track">
-          {[0,1].map(copy=><div className="memory-photo-group" key={copy} aria-hidden={copy===1}>
-            {memoryPhotos.map((src,index)=><figure className="memory-photo-card" key={`${copy}-${src}`}>
-              <button type="button" tabIndex={copy===1?-1:0} onClick={()=>setMemoryLightbox(src)} aria-label={`공연 사진 ${index+1} 크게 보기`}>
-                <img src={src} alt={copy===0?`대일밴드 공연 사진 ${index+1}`:""} loading="lazy" decoding="async"/>
-              </button>
-            </figure>)}
-          </div>)}
+      <div className="memory-archive-inner">
+        <header className="memory-archive-head">
+          <p className="memory-archive-kicker">DAEIL BAND · OUR MEMORY</p>
+          <h2>즐거웠던 공연 !<br/><em>다음에 다시 만나요.</em></h2>
+          <p className="memory-archive-meta">Daeil Band <span>|</span> 2026.11.21</p>
+        </header>
+        <div className="memory-photo-wall" aria-label="공연 사진">
+          {memoryPhotos.map((src,index)=><figure className="memory-note" key={src}>
+            <span className="memory-note-tape" aria-hidden="true"/>
+            <button type="button" onClick={()=>setMemoryLightbox(src)} aria-label={`공연 사진 ${index+1} 크게 보기`}>
+              <img src={src} alt={`대일밴드 공연 사진 ${index+1}`} loading="lazy" decoding="async"/>
+            </button>
+          </figure>)}
         </div>
       </div>
-      <AnimatePresence>
-        {memoryLightbox&&<motion.div className="memory-lightbox" role="dialog" aria-modal="true" aria-label="공연 사진 크게 보기" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setMemoryLightbox(null)}>
-          <button type="button" className="memory-lightbox-close" aria-label="사진 닫기" onClick={()=>setMemoryLightbox(null)}><X size={24}/></button>
-          <motion.img src={memoryLightbox} alt="대일밴드 공연 사진" initial={{opacity:0,scale:.96}} animate={{opacity:1,scale:1}} exit={{opacity:0,scale:.96}} onClick={event=>event.stopPropagation()}/>
-        </motion.div>}
-      </AnimatePresence>
+      {memoryLightbox&&<div className="memory-lightbox" role="dialog" aria-modal="true" aria-label="공연 사진 크게 보기" onClick={()=>setMemoryLightbox(null)}>
+        <button type="button" className="memory-lightbox-close" aria-label="사진 닫기" onClick={()=>setMemoryLightbox(null)}><X size={24}/></button>
+        <img src={memoryLightbox} alt="대일밴드 공연 사진 크게 보기" onClick={event=>event.stopPropagation()}/>
+      </div>}
     </section>}
 
     <footer><div className="footer-top"><a className="logo cat-logo" href="#top"><img src="/images/cat-headphones.svg" alt="대일밴드 고양이 로고"/></a><p>대일밴드와 함께해 주셔서 감사합니다.</p><a href="#top">맨 위로 ↑</a></div><div className="footer-bottom"><span>© 2026 DAEIL BAND <i>·</i> 배승호 Bae Seung Ho</span><span>2026.11.21 · 18:00 — 21:00</span></div></footer>
