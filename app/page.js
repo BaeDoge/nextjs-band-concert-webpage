@@ -52,12 +52,11 @@ const SHOW_DAY_START = new Date("2026-11-21T00:00:00+09:00").getTime();
 // 공연 후 사진은 public/images/memories/에 추가한 뒤 아래 형식으로 등록합니다.
 // 파일 추가와 이 배열 수정 내용을 함께 GitHub에 push하면 Vercel이 자동 배포합니다.
 // Supabase를 사용하지 않는 정적 갤러리이므로 DB가 휴면 상태여도 사진을 볼 수 있습니다.
-const memoryPhotos = [
-  {
-    src: "/images/memories/2026-daeil-band-night.webp",
-    caption: "THE NIGHT IN FRAMES · 목동 제이에스아트홀 · 2026.11.21",
-  },
-];
+// DAEIL_ORIGINAL_PHOTO_MARQUEE_V1
+// Uploaded concert photos are kept as separate files in their original aspect ratios.
+const memoryPhotos = Array.from({length: 16}, (_, index) =>
+  `/images/memories/${String(index + 1).padStart(2, "0")}.webp`
+);
 
 function Countdown({preview=false}) {
   const [now,setNow]=useState(null);
@@ -120,6 +119,7 @@ export default function Home() {
   const [galleryEnabled,setGalleryEnabled]=useState(true);
   const [archiveMode,setArchiveMode]=useState(false);
   const [previewMode,setPreviewMode]=useState(false);
+  const [memoryLightbox,setMemoryLightbox]=useState(null);
   const hostCatTaps=useRef({count:0,last:0});
   const siteUrl="https://daeil-band.vercel.app";
   const {scrollYProgress}=useScroll();
@@ -389,14 +389,24 @@ export default function Home() {
       </Reveal>
     </section>}
 
-    {archiveMode&&<section className="section memory-archive" id="memories" aria-label="대일밴드 공연 추억 갤러리">
-      <div className="kicker"><span>07 / MEMORIES</span><span>THE NIGHT IN FRAMES</span></div>
-      <div className="memory-archive-head"><p className="eyebrow orange">DAEIL BAND · 2026</p><h2>즐거웠던 공연 !<br/><em>다음에 다시 만나요.</em></h2><p> Daeil Band | 2026.11.21 </p></div>
-      {memoryPhotos.length>0?<div className="memory-photo-grid">{memoryPhotos.map((photo,index)=>{
-        const src=typeof photo==="string"?photo:photo.src;
-        const caption=typeof photo==="string"?"":photo.caption;
-        return <figure key={src}><a href={src} target="_blank" rel="noreferrer" aria-label="공연 추억 모음 크게 보기"><img src={src} alt="대일밴드 공연의 무대, 멤버, 공연장 풍경을 모은 스크랩북 콜라주" loading="lazy" decoding="async"/></a><figcaption>{caption||`DAEIL BAND · MEMORY ${String(index+1).padStart(2,"0")}`}</figcaption></figure>;
-      })}</div>:<div className="memory-empty"><Cat className="memory-empty-cat"/><div><b>PHOTO ARCHIVE IS COMING</b><p>공연 사진을 준비하고 있어요.<br/>사진이 추가되면 이곳에서 다시 만날 수 있습니다.</p></div></div>}
+    {archiveMode&&<section className="memory-archive" id="memories" aria-label="대일밴드 공연 사진 아카이브">
+      <div className="memory-photo-marquee">
+        <div className="memory-photo-track">
+          {[0,1].map(copy=><div className="memory-photo-group" key={copy} aria-hidden={copy===1}>
+            {memoryPhotos.map((src,index)=><figure className="memory-photo-card" key={`${copy}-${src}`}>
+              <button type="button" tabIndex={copy===1?-1:0} onClick={()=>setMemoryLightbox(src)} aria-label={`공연 사진 ${index+1} 크게 보기`}>
+                <img src={src} alt={copy===0?`대일밴드 공연 사진 ${index+1}`:""} loading="lazy" decoding="async"/>
+              </button>
+            </figure>)}
+          </div>)}
+        </div>
+      </div>
+      <AnimatePresence>
+        {memoryLightbox&&<motion.div className="memory-lightbox" role="dialog" aria-modal="true" aria-label="공연 사진 크게 보기" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setMemoryLightbox(null)}>
+          <button type="button" className="memory-lightbox-close" aria-label="사진 닫기" onClick={()=>setMemoryLightbox(null)}><X size={24}/></button>
+          <motion.img src={memoryLightbox} alt="대일밴드 공연 사진" initial={{opacity:0,scale:.96}} animate={{opacity:1,scale:1}} exit={{opacity:0,scale:.96}} onClick={event=>event.stopPropagation()}/>
+        </motion.div>}
+      </AnimatePresence>
     </section>}
 
     <footer><div className="footer-top"><a className="logo cat-logo" href="#top"><img src="/images/cat-headphones.svg" alt="대일밴드 고양이 로고"/></a><p>대일밴드와 함께해 주셔서 감사합니다.</p><a href="#top">맨 위로 ↑</a></div><div className="footer-bottom"><span>© 2026 DAEIL BAND <i>·</i> 배승호 Bae Seung Ho</span><span>2026.11.21 · 18:00 — 21:00</span></div></footer>
