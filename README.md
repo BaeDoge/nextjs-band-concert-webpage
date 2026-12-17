@@ -6,6 +6,26 @@ A mobile-first concert invitation website that brings event information and audi
 
 ![BAND NIGHT event landing page](docs/images/event-home.png)
 
+<details>
+<summary>More event website screenshots</summary>
+
+### Post-event landing page
+The landing page after the concert, with the event countdown replaced by a post-event message.
+
+![Post-event landing page](docs/images/event-post-event.png)
+
+### Post-event photo gallery
+A collage of photos collected for the post-event gallery.
+
+![Post-event photo gallery](docs/images/event-post-gallery.png)
+
+### Photo archive page
+A wide photo archive section showing event memories.
+
+![Photo archive page](docs/images/event-photo-archive.png)
+
+</details>
+
 ## Features
 
 - Event schedule, venue information, map links, band members, and setlist
@@ -13,8 +33,6 @@ A mobile-first concert invitation website that brings event information and audi
 - Admin dashboard for reviewing visitor activity and audience messages
 - Activity gallery and a static photo archive for the post-event page
 - Post-event mode that keeps the main content available without database requests
-
-![Post-event photo archive](docs/images/event-gallery.png)
 
 ## Architecture
 
