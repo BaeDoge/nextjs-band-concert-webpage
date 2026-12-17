@@ -4,7 +4,7 @@ A mobile-first concert invitation website that brings event information and audi
 
 **Live demo:** https://daeil-band.vercel.app
 
-![BAND NIGHT event landing page](https://raw.githubusercontent.com/BaeDoge/backup/main/261217_images_and_trouble/band-night/main.png)
+![BAND NIGHT event landing page](docs/images/event-home.png)
 
 ## Features
 
@@ -14,7 +14,7 @@ A mobile-first concert invitation website that brings event information and audi
 - Activity gallery and a static photo archive for the post-event page
 - Post-event mode that keeps the main content available without database requests
 
-![Post-event photo archive](https://raw.githubusercontent.com/BaeDoge/backup/main/261217_images_and_trouble/band-night/main_after_gallery.png)
+![Post-event photo archive](docs/images/event-gallery.png)
 
 ## Architecture
 
